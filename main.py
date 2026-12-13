@@ -11,8 +11,15 @@ DATA = dict()
 
 @app.route('/set')
 def set():
-    # NOTE: We only consider the first query param for now.
-    k, v = next(request.args.items())
+    # NOTE: We only consider a single query param for now.
+    try:
+        k, v = next(request.args.items())
+    except StopIteration:
+        return "Missing key and/or value", 400
+
+    if v == '':
+        return f"'{k}' has no value", 400
+
     DATA[k] = v
 
     return f"'{k}' set to '{v}'", 200
