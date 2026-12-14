@@ -1,12 +1,14 @@
 #!/usr/bin/env python
 
+from pathlib import Path
+
 from flask import Flask, request
 
 
 app = Flask(__name__)
 
 
-DATA = dict()
+DATA_ROOT = Path('./data/')
 
 
 @app.route('/set')
@@ -20,7 +22,8 @@ def set():
     if v == '':
         return f"'{k}' has no value", 400
 
-    DATA[k] = v
+    with open(DATA_ROOT / k, 'w') as fh:
+        fh.write(v)
 
     return f"'{k}' set to '{v}'", 200
 
@@ -31,8 +34,10 @@ def get():
     if k is None:
         return "No 'key' parameter specified", 400
 
-    v = DATA.get(k)
-    if v is None:
+    try:
+        with open(DATA_ROOT / k, 'r') as fh:
+            v = fh.read()
+    except FileNotFoundError:
         return f"No key '{k}' found", 404
 
     return v, 200
